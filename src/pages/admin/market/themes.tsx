@@ -2,6 +2,7 @@ import Loading from "@/components/loading";
 import { useAdminNavigation } from "@/contexts/AdminNavigationContext";
 import { usePublicInfo } from "@/contexts/PublicInfoContext";
 import { useSettings } from "@/lib/api";
+import { isMarketVersionNewer } from "@/lib/marketVersion";
 import { resolveI18nText, type I18nText } from "@/utils/i18nText";
 import {
   Badge,
@@ -80,20 +81,6 @@ const emptySource = (): Omit<MarketSource, "id"> => ({
   url: "",
   enabled: true,
 });
-
-function isVersionNewer(candidate: string, installed: string) {
-  const parse = (value: string) => {
-    const match = value.trim().replace(/^v/i, "").match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
-    return match ? [Number(match[1]), Number(match[2] || 0), Number(match[3] || 0)] : null;
-  };
-  const next = parse(candidate);
-  const current = parse(installed);
-  if (!next || !current) return candidate !== installed;
-  for (let index = 0; index < next.length; index += 1) {
-    if (next[index] !== current[index]) return next[index] > current[index];
-  }
-  return false;
-}
 
 async function request<T>(input: RequestInfo | URL, init?: RequestInit) {
   const response = await fetch(input, init);
@@ -361,7 +348,7 @@ export default function ThemeMarketPage() {
             const key = `${theme.source_id}:${theme.short}`;
             const installedVersion = installed.get(theme.short);
             const isInstalled = Boolean(installedVersion);
-            const hasUpdate = Boolean(installedVersion && isVersionNewer(theme.version, installedVersion));
+            const hasUpdate = Boolean(installedVersion && isMarketVersionNewer(theme.version, installedVersion));
             const isActive = currentTheme === theme.short;
             const isInstallable = theme.installable;
             return (
@@ -453,7 +440,7 @@ export default function ThemeMarketPage() {
             const key = `${selectedTheme.source_id}:${selectedTheme.short}`;
             const installedVersion = installed.get(selectedTheme.short);
             const isInstalled = Boolean(installedVersion);
-            const hasUpdate = Boolean(installedVersion && isVersionNewer(selectedTheme.version, installedVersion));
+            const hasUpdate = Boolean(installedVersion && isMarketVersionNewer(selectedTheme.version, installedVersion));
             const isActive = currentTheme === selectedTheme.short;
             const isInstallable = selectedTheme.installable;
             return (

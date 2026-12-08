@@ -79,6 +79,10 @@
     不改组件结构、依赖版本、抽屉方向/焦点/Esc/遮罩/主题与响应式行为；回归测试见
     `tests/smoke/admin-node-drawer.spec.ts`（生产构建 + 真实 Chromium，仅 mock 后台接口，
     不绕过真实组件渲染路径）。
+12. **修复主题与插件市场 `-stable.N` 版本比较**（`src/lib/marketVersion.ts`、`src/pages/admin/market/themes.tsx`、
+    `src/pages/admin/market/plugins.tsx`）：此前市场页面的本地 `isVersionNewer` 仅解析前三段数字，
+    忽略 `-stable.N` 维护修订后缀，导致同基础版本的 `-stable.N` 更新不会显示更新按钮。
+    提取共享的 `isMarketVersionNewer` 将 `-stable.N` 纳入排序并补充单元测试 `script/market-version.test.ts`。
 
 ## 4. 溯源方法
 

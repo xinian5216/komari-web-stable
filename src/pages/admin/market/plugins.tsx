@@ -32,6 +32,7 @@ import { useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import Loading from "@/components/loading";
 import { useRPC2Call } from "@/contexts/RPC2Context";
+import { isMarketVersionNewer } from "@/lib/marketVersion";
 import { resolveI18nText, type I18nText } from "@/utils/i18nText";
 import type { PluginInfo } from "@/types/plugin";
 
@@ -76,25 +77,6 @@ const emptySource = (): Omit<MarketSource, "id"> => ({
   url: "",
   enabled: true,
 });
-
-function isVersionNewer(candidate: string, installed: string) {
-  const parse = (value: string) => {
-    const match = value
-      .trim()
-      .replace(/^v/i, "")
-      .match(/^(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
-    return match
-      ? [Number(match[1]), Number(match[2] || 0), Number(match[3] || 0)]
-      : null;
-  };
-  const next = parse(candidate);
-  const current = parse(installed);
-  if (!next || !current) return candidate !== installed;
-  for (let index = 0; index < next.length; index += 1) {
-    if (next[index] !== current[index]) return next[index] > current[index];
-  }
-  return false;
-}
 
 function isKomariCompatible(constraint: string | undefined, current: string) {
   const parse = (value: string): [number, number, number] | null => {
@@ -455,7 +437,7 @@ export default function PluginMarketPage() {
             const isInstalled = installedVersion !== undefined;
             const hasUpdate = Boolean(
               installedVersion &&
-              isVersionNewer(plugin.version, installedVersion),
+              isMarketVersionNewer(plugin.version, installedVersion),
             );
             const komariCompatible = isKomariCompatible(
               plugin.komari,
