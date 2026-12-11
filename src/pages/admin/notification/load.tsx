@@ -20,10 +20,12 @@ import {
 
 import {
   Button,
+  Checkbox,
   Dialog,
   Flex,
   IconButton,
   Select,
+  Switch,
   TextField,
 } from "@radix-ui/themes";
 import { MoreHorizontal, Pencil, Trash } from "lucide-react";
@@ -70,6 +72,7 @@ const InnerLayout = () => {
             <TableHead>{t("common.threshold")}</TableHead>
             <TableHead>{t("loadAlert.ratio")}</TableHead>
             <TableHead>{t("ping.interval")}</TableHead>
+            <TableHead>{t("notification.load.default_on_short")}</TableHead>
             <TableHead>{t("common.action")}</TableHead>
           </TableHeader>
           <TableBody>
@@ -100,10 +103,27 @@ const Row = ({ alert }: { alert: LoadAlert }) => {
     threshold: alert.threshold || 80,
     ratio: alert.ratio || 0.8,
     clients: alert.clients || [],
+    default_on: Boolean(alert.default_on),
     interval: alert.interval || 15,
   });
 
+  React.useEffect(() => {
+    setForm({
+      name: alert.name || "",
+      metric: alert.metric || "cpu",
+      threshold: alert.threshold || 80,
+      ratio: alert.ratio || 0.8,
+      clients: alert.clients || [],
+      default_on: Boolean(alert.default_on),
+      interval: alert.interval || 15,
+    });
+  }, [alert]);
+
   const submitEdit = (newForm: typeof form) => {
+    if (!newForm.default_on && newForm.clients.length === 0) {
+      toast.error(t("notification.load.clients_or_default_on_required"));
+      return;
+    }
     setEditSaving(true);
     fetch("/api/admin/notification/load/edit", {
       method: "POST",
@@ -117,6 +137,7 @@ const Row = ({ alert }: { alert: LoadAlert }) => {
             threshold: newForm.threshold,
             ratio: newForm.ratio,
             clients: newForm.clients,
+            default_on: newForm.default_on,
             interval: newForm.interval,
           },
         ],
@@ -216,6 +237,18 @@ const Row = ({ alert }: { alert: LoadAlert }) => {
       <TableCell>
         {alert.interval} {t("time.minute")}
       </TableCell>
+      <TableCell>
+        <Switch
+          checked={Boolean(alert.default_on)}
+          disabled={editSaving}
+          aria-label={t("notification.load.default_on")}
+          onCheckedChange={(checked) => {
+            const nextForm = { ...form, default_on: checked };
+            setForm(nextForm);
+            submitEdit(nextForm);
+          }}
+        />
+      </TableCell>
       <TableCell className="flex items-center gap-2">
         {/* 编辑按钮 */}
         <Dialog.Root open={editOpen} onOpenChange={setEditOpen}>
@@ -277,12 +310,27 @@ const Row = ({ alert }: { alert: LoadAlert }) => {
                 required
               />
               <label>{t("common.server")}</label>
-              <Flex>
+              <Flex direction="column" gap="2">
                 <NodeSelectorDialog
                   value={form.clients}
                   hiddenUuidOnlyClient
                   onChange={(v) => setForm((f) => ({ ...f, clients: v }))}
                 />
+                <label className="text-sm font-normal text-gray-500">
+                  {t("common.selected", { count: form.clients.length })}
+                </label>
+                <label className="flex min-h-10 items-center gap-2 text-sm font-normal">
+                  <Checkbox
+                    checked={form.default_on}
+                    onCheckedChange={(checked) =>
+                      setForm((f) => ({ ...f, default_on: !!checked }))
+                    }
+                  />
+                  <span>{t("notification.load.default_on")}</span>
+                </label>
+                <label className="text-sm font-normal text-gray-500">
+                  {t("notification.load.default_on_description")}
+                </label>
               </Flex>
               <label>
                 {t("ping.interval")} ({t("time.minute")})
@@ -358,6 +406,7 @@ const AddButton: React.FC = () => {
   const { t } = useTranslation();
   const [isOpen, setIsOpen] = React.useState(false);
   const [selected, setSelected] = React.useState<string[]>([]);
+  const [defaultOn, setDefaultOn] = React.useState(false);
   const { refresh } = useLoadAlert();
   const [selectedType, setSelectedType] = React.useState<
     "cpu" | "ram" | "disk" | "net_in" | "net_out"
@@ -365,12 +414,17 @@ const AddButton: React.FC = () => {
   const [saving, setSaving] = React.useState(false);
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (!defaultOn && selected.length === 0) {
+      toast.error(t("notification.load.clients_or_default_on_required"));
+      return;
+    }
     const payload = {
       name: e.currentTarget.load_name.value,
       metric: selectedType,
       threshold: parseFloat(e.currentTarget.threshold.value),
       ratio: parseFloat(e.currentTarget.ratio.value),
       clients: selected,
+      default_on: defaultOn,
       interval: parseInt(e.currentTarget.interval.value, 10),
     };
     setSaving(true);
@@ -385,6 +439,7 @@ const AddButton: React.FC = () => {
         if (response.ok) {
           setIsOpen(false);
           setSelected([]);
+          setDefaultOn(false);
           setSelectedType("cpu");
           toast.success(t("common.success"));
         } else {
@@ -461,6 +516,16 @@ const AddButton: React.FC = () => {
                 {t("common.selected", { count: selected.length })}
               </label>
             </div>
+            <label className="flex min-h-10 items-center gap-2 text-sm font-normal">
+              <Checkbox
+                checked={defaultOn}
+                onCheckedChange={(checked) => setDefaultOn(!!checked)}
+              />
+              <span>{t("notification.load.default_on")}</span>
+            </label>
+            <label className="text-sm font-normal text-gray-500">
+              {t("notification.load.default_on_description")}
+            </label>
             <label htmlFor="interval">
               {t("ping.interval")} ({t("time.minute")})
             </label>

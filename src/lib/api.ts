@@ -15,6 +15,8 @@ export interface SettingsResponse {
   o_auth_enabled: boolean;
   ssrf_protection_enabled: boolean;
   custom_head: string;
+  offline_notification_default_on?: boolean;
+  offline_notification_default_grace_period?: number;
   metric_rollup_minute_retention_minutes?: number;
   metric_rollup_five_minute_retention_minutes?: number;
   metric_rollup_hour_retention_hours?: number;

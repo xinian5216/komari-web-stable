@@ -616,10 +616,19 @@
       "title": "Peristiwa Umum"
     },
     "load": {
+      "clients_or_default_on_required": "Pilih setidaknya satu server atau aktifkan Aktif default untuk server baru",
+      "default_on": "Aktif default untuk server baru",
+      "default_on_description": "Jika diaktifkan, server yang baru ditambahkan akan otomatis mengaktifkan peringatan beban ini. Server yang sudah ada tidak terpengaruh.",
+      "default_on_short": "Aktif default",
       "title": "Beban"
     },
     "offline": {
       "cooldown": "Masa Tunda",
+      "default_grace_period": "Masa tenggang default untuk server baru (detik)",
+      "default_grace_period_description": "Masa tenggang (dalam detik) yang diterapkan saat notifikasi offline diaktifkan secara default untuk server baru.",
+      "default_grace_period_invalid": "Masukkan masa tenggang berupa bilangan bulat positif",
+      "default_on": "Aktif default untuk server baru",
+      "default_on_description": "Jika diaktifkan, server yang baru ditambahkan akan otomatis mengaktifkan notifikasi offline. Server yang sudah ada tidak terpengaruh.",
       "full_title": "Konfigurasi Peringatan Offline",
       "grace_period": "Masa Tenggang",
       "grace_period_tip": "Masa tenggang kurang dari 45 detik dapat menyebabkan notifikasi Hidup terlambat muncul.",

@@ -83,6 +83,9 @@
     `src/pages/admin/market/plugins.tsx`）：此前市场页面的本地 `isVersionNewer` 仅解析前三段数字，
     忽略 `-stable.N` 维护修订后缀，导致同基础版本的 `-stable.N` 更新不会显示更新按钮。
     提取共享的 `isMarketVersionNewer` 将 `-stable.N` 纳入排序并补充单元测试 `script/market-version.test.ts`。
+13. **负载通知与离线通知增加“新加入服务器默认开启”控制**（`src/pages/admin/notification/load.tsx`、
+    `src/pages/admin/notification/offline.tsx`、`src/contexts/LoadAlertContext.tsx`、`src/lib/api.ts` 与各语言包）：
+    负载通知支持表格内一键开关及添加/编辑弹窗的 `default_on` 选项；离线通知页面支持全局配置新加入服务器的默认开启状态与默认宽限期。
 
 ## 4. 溯源方法
 
