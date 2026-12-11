@@ -616,10 +616,19 @@
       "title": "General Events"
     },
     "load": {
+      "clients_or_default_on_required": "Please select at least one server or enable Default on for new servers",
+      "default_on": "Default on for new servers",
+      "default_on_description": "When enabled, newly added servers will automatically enable this load alert. Existing servers are unaffected.",
+      "default_on_short": "Default on",
       "title": "Load"
     },
     "offline": {
       "cooldown": "Cooldown Period",
+      "default_grace_period": "Default grace period for new servers (seconds)",
+      "default_grace_period_description": "Grace period (in seconds) applied when offline notifications are enabled by default for newly added servers.",
+      "default_grace_period_invalid": "Please enter a positive integer grace period",
+      "default_on": "Default on for new servers",
+      "default_on_description": "When enabled, newly added servers will automatically enable offline notifications. Existing servers are unaffected.",
       "full_title": "Offline Alerts Configuration",
       "grace_period": "Grace Period",
       "grace_period_tip": "A grace period of less than 45 seconds may not trigger online notifications in time.",

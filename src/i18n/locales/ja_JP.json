@@ -616,10 +616,19 @@
       "title": "一般イベント"
     },
     "load": {
+      "clients_or_default_on_required": "サーバーを1台以上選択するか、「新規サーバーで既定有効」を有効にしてください",
+      "default_on": "新規サーバーで既定有効",
+      "default_on_description": "有効にすると、新しく追加されるサーバーにこの負荷通知が自動的に有効になります。既存のサーバーには影響しません。",
+      "default_on_short": "既定有効",
       "title": "負荷通知"
     },
     "offline": {
       "cooldown": "クールダウン期間",
+      "default_grace_period": "新規サーバーの既定猶予期間（秒）",
+      "default_grace_period_description": "新規追加サーバーでオフライン通知を既定有効にする際に適用される猶予期間（秒）です。",
+      "default_grace_period_invalid": "0より大きい整数の猶予期間を入力してください",
+      "default_on": "新規サーバーで既定有効",
+      "default_on_description": "有効にすると、新しく追加されるサーバーでオフライン通知が自動的に有効になります。既存のサーバーには影響しません。",
       "full_title": "オフライン通知設定",
       "grace_period": "猶予期間",
       "grace_period_tip": "45秒未満の猶予期間では、オンライン通知が適時にトリガーされない可能性があります",

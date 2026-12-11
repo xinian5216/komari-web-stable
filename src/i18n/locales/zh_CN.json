@@ -616,10 +616,19 @@
       "title": "通用事件"
     },
     "load": {
+      "clients_or_default_on_required": "请至少选择一台服务器，或开启“默认开启”",
+      "default_on": "默认开启",
+      "default_on_description": "开启后，新加入的服务器会自动启用此负载通知；已存在的服务器不受影响。",
+      "default_on_short": "默认开启",
       "title": "负载通知"
     },
     "offline": {
       "cooldown": "冷静期",
+      "default_grace_period": "新节点默认宽限期（秒）",
+      "default_grace_period_description": "新加入的服务器默认启用离线通知时使用的宽限期（秒）。",
+      "default_grace_period_invalid": "请输入大于 0 的整数宽限期",
+      "default_on": "新加入服务器默认开启",
+      "default_on_description": "开启后，新加入的服务器会自动启用离线通知；已存在的服务器不受影响。",
       "full_title": "离线通知设置",
       "grace_period": "宽限期",
       "grace_period_tip": "低于45秒的宽限期可能会无法及时触发在线通知",

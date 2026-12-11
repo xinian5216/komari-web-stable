@@ -31,6 +31,11 @@ import {
 import { toast } from "sonner";
 import Loading from "@/components/loading";
 import Tips from "@/components/ui/tips";
+import {
+  SettingCardShortTextInput,
+  SettingCardSwitch,
+} from "@/components/admin/SettingCard";
+import { updateSettingsWithToast, useSettings } from "@/lib/api";
 
 const OfflinePage = () => {
   return (
@@ -126,6 +131,12 @@ const InnerLayout = () => {
     refresh,
   } = useOfflineNotification();
   const { isLoading: onNodeLoading, error: onNodeError } = useNodeDetails();
+  const {
+    settings,
+    loading: settingsLoading,
+    error: settingsError,
+    refetch: refetchSettings,
+  } = useSettings();
   const { t } = useTranslation();
   const [batchLoading, setBatchLoading] = React.useState(false);
   const [batchDialogOpen, setBatchDialogOpen] = React.useState(false);
@@ -175,7 +186,7 @@ const InnerLayout = () => {
       });
   };
 
-  if (onLoading || onNodeLoading) {
+  if (onLoading || onNodeLoading || settingsLoading) {
     return <Loading text="(o゜▽゜)o☆" />;
   }
   if (onError || onNodeError) {
@@ -201,6 +212,41 @@ const InnerLayout = () => {
           </TextField.Slot>
         </TextField.Root>
       </Flex>
+      {!settingsError && (
+        <Flex direction="column" gap="2">
+          <SettingCardSwitch
+            defaultChecked={Boolean(settings.offline_notification_default_on)}
+            title={t("notification.offline.default_on")}
+            description={t("notification.offline.default_on_description")}
+            onChange={async (checked) => {
+              await updateSettingsWithToast(
+                { offline_notification_default_on: checked },
+                t
+              );
+              await refetchSettings();
+            }}
+          />
+          <SettingCardShortTextInput
+            type="number"
+            min={1}
+            title={t("notification.offline.default_grace_period")}
+            description={t("notification.offline.default_grace_period_description")}
+            defaultValue={settings.offline_notification_default_grace_period ?? 180}
+            OnSave={async (value) => {
+              const numValue = Number(value);
+              if (!Number.isInteger(numValue) || numValue <= 0) {
+                toast.error(t("notification.offline.default_grace_period_invalid"));
+                return;
+              }
+              await updateSettingsWithToast(
+                { offline_notification_default_grace_period: numValue },
+                t
+              );
+              await refetchSettings();
+            }}
+          />
+        </Flex>
+      )}
       <OfflineNotificationTable
         search={search}
         selected={selected}
@@ -351,6 +397,7 @@ const OfflineNotificationTable = ({
               </TableCell>
               <TableCell>
                 <ActionButtons
+                  clientUuid={node.uuid}
                   offlineNotifications={offlineNotification.find(
                     (n) => n.client === node.uuid
                   )}
@@ -365,8 +412,10 @@ const OfflineNotificationTable = ({
 };
 
 const ActionButtons = ({
+  clientUuid,
   offlineNotifications,
 }: {
+  clientUuid: string;
   offlineNotifications: OfflineNotification | undefined;
 }) => {
   const { t } = useTranslation();
@@ -402,7 +451,7 @@ const ActionButtons = ({
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify([
                   {
-                    client: offlineNotifications?.client,
+                    client: offlineNotifications?.client ?? clientUuid,
                     ...values,
                   },
                 ]),

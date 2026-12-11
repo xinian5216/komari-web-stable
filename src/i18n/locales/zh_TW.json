@@ -616,10 +616,19 @@
       "title": "通用事件"
     },
     "load": {
+      "clients_or_default_on_required": "請至少選擇一台伺服器，或開啟「預設啟用」",
+      "default_on": "預設啟用",
+      "default_on_description": "開啟後，新加入的伺服器會自動啟用此負載通知；已存在的伺服器不受影響。",
+      "default_on_short": "預設啟用",
       "title": "負載通知"
     },
     "offline": {
       "cooldown": "冷靜期",
+      "default_grace_period": "新節點預設寬限期（秒）",
+      "default_grace_period_description": "新加入的伺服器預設啟用離線通知時使用的寬限期（秒）。",
+      "default_grace_period_invalid": "請輸入大於 0 的整數寬限期",
+      "default_on": "新加入伺服器預設啟用",
+      "default_on_description": "開啟後，新加入的伺服器會自動啟用離線通知；已存在的伺服器不受影響。",
       "full_title": "離線通知設定",
       "grace_period": "寬限期",
       "grace_period_tip": "低於45秒的寬限期可能會無法及時觸發線上通知",
